@@ -1,81 +1,63 @@
-from collections.abc import Sequence
+import json
+import re
+from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-import numpy as np
+load_dotenv()
 
-from rag.embeddings import DEFAULT_BI_ENCODER, embed_texts
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+    temperature=0.0,
+).bind(response_mime_type="application/json")
 
 
-def answer_similarity(
-    predicted: str,
-    reference: str,
-    model_name: str = DEFAULT_BI_ENCODER,
-) -> float:
-    """Cosine similarity between the generated answer and the reference answer.
+def _parse_json(raw: str) -> dict:
+    match = re.search(r"\{.*\}", raw.strip(), re.DOTALL)
+    if not match:
+        raise ValueError(f"No JSON found in output: {raw[:200]}")
+    return json.loads(match.group(0))
 
-    Args:
-        predicted: the generated answer.
-        reference: the gold answer.
-        model_name: bi-encoder used to embed both strings.
 
-    Returns:
-        Cosine in [-1, 1], or 0.0 if either string is blank.
-    """
-    if not predicted.strip() or not reference.strip():
+def evaluate_faithfulness(answer: str, context: str) -> dict:
+    """Use an LLM to judge faithfulness of an answer given context."""
+    prompt = f"""You are an evaluation judge. Given the context and the answer,
+determine if every claim in the answer is supported by the context.
+
+Context:
+{context}
+
+Answer:
+{answer}
+
+Respond ONLY with a valid JSON object:
+- "faithful": true/false
+- "unsupported_claims": list of claims not supported by context
+- "score": float from 0.0 to 1.0 (proportion of claims that are supported)
+"""
+    raw = llm.invoke(prompt).text
+    return _parse_json(raw)
+
+
+def evaluate_relevance(question: str, answer: str) -> dict:
+    """Use an LLM to judge if the answer addresses the question."""
+    prompt = f"""You are an evaluation judge. Rate how well the answer
+addresses the question.
+
+Question: {question}
+Answer: {answer}
+
+Respond ONLY with a valid JSON object:
+- "relevant": true/false
+- "score": float from 0.0 to 1.0
+- "reason": brief explanation
+"""
+    raw = llm.invoke(prompt).text
+    return _parse_json(raw)
+
+
+def hallucination_rate(eval_results: list[dict]) -> float:
+    """Compute hallucination rate across evaluated answers."""
+    if not eval_results:
         return 0.0
-    embeddings = embed_texts([predicted, reference], model_name=model_name)
-    return float(embeddings[0] @ embeddings[1])
-
-
-def embedding_faithfulness(
-    predicted: str,
-    contexts: Sequence[str],
-    model_name: str = DEFAULT_BI_ENCODER,
-) -> float:
-    """Highest cosine between the answer and any context it was generated from.
-
-    A grounded answer sits close to at least one passage the model was shown.
-
-    Args:
-        predicted: the generated answer.
-        contexts: passages handed to the model as context.
-        model_name: bi-encoder used to embed everything.
-
-    Returns:
-        max over contexts of cosine(answer, context), or 0.0 if either is empty.
-    """
-    if not predicted.strip() or not contexts:
-        return 0.0
-    answer_embedding = embed_texts([predicted], model_name=model_name)[0]
-    context_embeddings = embed_texts(list(contexts), model_name=model_name)
-    return float(np.max(context_embeddings @ answer_embedding))
-
-
-def context_precision(
-    reference: str,
-    contexts: Sequence[str],
-    threshold: float = 0.5,
-    model_name: str = DEFAULT_BI_ENCODER,
-) -> float:
-    """Fraction of contexts whose cosine to the reference reaches the threshold.
-
-    Args:
-        reference: the gold answer or evidence passage.
-        contexts: passages a retriever returned.
-        threshold: cosine at or above which a context counts as relevant.
-        model_name: bi-encoder used to embed everything.
-
-    Returns:
-        relevant contexts / total contexts in [0, 1], or 0.0 if either is empty.
-    """
-    if not reference.strip() or not contexts:
-        return 0.0
-    reference_embedding = embed_texts([reference], model_name=model_name)[0]
-    context_embeddings = embed_texts(list(contexts), model_name=model_name)
-    return float(np.mean(context_embeddings @ reference_embedding >= threshold))
-
-
-__all__ = [
-    "answer_similarity",
-    "context_precision",
-    "embedding_faithfulness",
-]
+    hallucinated = sum(1 for r in eval_results if not r["faithful"])
+    return hallucinated / len(eval_results)
