@@ -12,7 +12,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from rag.agent_rag.prompt import SYSTEM_PROMPT
 from rag.agent_rag.Tools import RetrieverTool, Search
 
-MODEL_NAME = "meta-llama/Llama-3.2-1B-Instruct"
+MODEL_NAME = "Qwen/Qwen2.5-7B-Instruct"
 MAX_PROMPT_TOKENS = 4096
 TOOL_CALL = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
 
