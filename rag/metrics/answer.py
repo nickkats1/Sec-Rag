@@ -19,9 +19,11 @@ def token_f1(answer: str, reference: str) -> float:
     return 2 * overlap / (len(predicted) + len(expected)) if overlap else 0.0
 
 
-def evaluate_correctness(question: str, answer: str, reference: str) -> dict[str, Any]:
+def evaluate_correctness(
+    question: str, answer: str, reference: str, judge=None
+) -> dict[str, Any]:
     prompt = CORRECTNESS_PROMPT.format(
         question=question, answer=answer, reference=reference
     )
     prompt += '\n\nRespond ONLY with a JSON object: {"reason": str, "score": float}'
-    return _parse_json(chat([{"role": "user", "content": prompt}]).content or "")
+    return _parse_json((judge or chat)([{"role": "user", "content": prompt}]).content or "")

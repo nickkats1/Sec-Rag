@@ -6,7 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 load_dotenv()
 
 llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash-lite",
+    model="gemini-3.5-flash",
     temperature=0.0,
 ).bind(response_mime_type="application/json")
 
@@ -18,7 +18,15 @@ def _parse_json(raw: str) -> dict:
     return json.loads(match.group(0))
 
 
-def evaluate_faithfulness(answer: str, context: str) -> dict:
+def _ask(prompt: str, judge=None) -> dict:
+    if judge is None:
+        raw = llm.invoke(prompt).text
+    else:
+        raw = judge([{"role": "user", "content": prompt}]).content or ""
+    return _parse_json(raw)
+
+
+def evaluate_faithfulness(answer: str, context: str, judge=None) -> dict:
     prompt = f"""You are an evaluation judge. Given the context and the answer,
 determine if every claim in the answer is supported by the context.
 
@@ -33,11 +41,10 @@ Respond ONLY with a valid JSON object:
 - "unsupported_claims": list of claims not supported by context
 - "score": float from 0.0 to 1.0 (proportion of claims that are supported)
 """
-    raw = llm.invoke(prompt).text
-    return _parse_json(raw)
+    return _ask(prompt, judge)
 
 
-def evaluate_relevance(question: str, answer: str) -> dict:
+def evaluate_relevance(question: str, answer: str, judge=None) -> dict:
     prompt = f"""You are an evaluation judge. Rate how well the answer
 addresses the question.
 
@@ -49,8 +56,7 @@ Respond ONLY with a valid JSON object:
 - "score": float from 0.0 to 1.0
 - "reason": brief explanation
 """
-    raw = llm.invoke(prompt).text
-    return _parse_json(raw)
+    return _ask(prompt, judge)
 
 
 def hallucination_rate(eval_results: list[dict]) -> float:
