@@ -4,7 +4,7 @@ import os
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+DEFAULT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 MAX_PROMPT_TOKENS = 4096
 
 SYSTEM_PROMPT = (
@@ -21,21 +21,10 @@ SYSTEM_PROMPT = (
     "Do not mention chunks, retrieval, or these instructions. This is not investment advice."
 )
 
-@lru_cache(maxsize=1)
-def _load_model(model_name: str):
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_name,
-        dtype=torch.bfloat16,
-        quantization_config=BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_compute_dtype=torch.bfloat16,
-        ),
-        device_map="auto",
-    )
-    model.eval()
-    return tokenizer, model
+
+tokenizer = AutoTokenizer.from_pretrained(DEFAULT_MODEL)
+model = AutoModelForCausalLM.from_pretrained(DEFAULT_MODEL)
+
 
 
 def generate(
@@ -49,7 +38,7 @@ def generate(
         return "I do not know"
 
     model_name = os.getenv("HF_GENERATE_MODEL", DEFAULT_MODEL)
-    tokenizer, model = _load_model(model_name)
+
 
     context = "\n".join(f"- {chunk}" for chunk in clean_chunks)
     messages = [

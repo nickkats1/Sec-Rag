@@ -1,14 +1,7 @@
 import json
 import re
-from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
 
-load_dotenv()
-
-llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash",
-    temperature=0.0,
-).bind(response_mime_type="application/json")
+from rag.judge import judge as default_judge
 
 
 def _salvage(text: str) -> dict:
@@ -36,10 +29,8 @@ def _parse_json(raw: str) -> dict:
 
 
 def _ask(prompt: str, judge=None) -> dict:
-    if judge is None:
-        raw = llm.invoke(prompt).text
-    else:
-        raw = judge([{"role": "user", "content": prompt}]).content or ""
+    judge = judge or default_judge
+    raw = judge([{"role": "user", "content": prompt}]).content or ""
     return _parse_json(raw)
 
 
