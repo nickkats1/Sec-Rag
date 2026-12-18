@@ -6,7 +6,7 @@ from typing import Any
 
 import torch
 from openai.types.chat import ChatCompletionMessage
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from rag.agent_rag.prompt import SYSTEM_PROMPT
 from rag.agent_rag.Tools import RetrieverTool, Search
@@ -17,9 +17,21 @@ TOOL_CALL = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
 
 
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, dtype=torch.float16)
+model = AutoModelForCausalLM.from_pretrained(
+    MODEL_NAME,
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+)
 
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+
+
+def unload_model() -> None:
+    """Drop the cached Llama model and release its GPU memory."""
+    import gc
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
 
 def complete(
@@ -54,7 +66,10 @@ def complete(
 
 def rag_agent(prompt: str, max_new_tokens: int = 192) -> str:
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {
+            "role": "system",
+            "content": "You are a concise financial QA assistant. Follow the user's instructions and reply in plain text.",
+        },
         {"role": "user", "content": prompt},
     ]
     return complete(tokenizer, model, messages, max_new_tokens)
@@ -77,20 +92,38 @@ def _plain(message: dict[str, Any]) -> dict[str, Any]:
 
 
 def _to_message(text: str) -> ChatCompletionMessage:
-    blocks = TOOL_CALL.findall(text) or ([text] if text.startswith("{") else [])
+    blocks = TOOL_CALL.findall(text)
+    if not blocks and text.lstrip().startswith("{"):
+        decoder = json.JSONDecoder()
+        idx, n = 0, len(text)
+        while idx < n:
+            start = text.find("{", idx)
+            if start == -1:
+                break
+            try:
+                obj, end = decoder.raw_decode(text, start)
+                blocks.append(json.dumps(obj))
+                idx = end
+            except json.JSONDecodeError:
+                idx = start + 1
+
     calls = []
     for block in blocks:
         try:
             call = json.loads(block)
         except json.JSONDecodeError:
             continue
-        if not isinstance(call, dict) or not call.get("name"):
+        if not isinstance(call, dict):
             continue
-        arguments = call.get("arguments", call.get("parameters", {}))
+        fn = call["function"] if isinstance(call.get("function"), dict) else call
+        name = fn.get("name")
+        if not name:
+            continue
+        arguments = fn.get("arguments", fn.get("parameters", {}))
         calls.append({
             "id": f"call_{len(calls)}",
             "type": "function",
-            "function": {"name": call["name"], "arguments": json.dumps(arguments)},
+            "function": {"name": name, "arguments": json.dumps(arguments)},
         })
     content = TOOL_CALL.sub("", text).strip() if calls else text
     return ChatCompletionMessage.model_validate({
@@ -98,7 +131,6 @@ def _to_message(text: str) -> ChatCompletionMessage:
         "content": content or None,
         "tool_calls": calls or None,
     })
-
 
 def chat(
     messages: list[dict[str, Any]],

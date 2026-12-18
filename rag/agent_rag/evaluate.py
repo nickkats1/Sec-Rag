@@ -11,13 +11,20 @@ from rag.metrics.answer import evaluate_correctness, token_f1
 from rag.metrics.generation import evaluate_faithfulness, evaluate_relevance
 from rag.metrics.retrieval import recall_at_k, reciprocal_rank
 
+
 JUDGE_MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
 JUDGE_MAX_PROMPT_TOKENS = 8192
 
 
 
+model = AutoModelForCausalLM.from_pretrained(
+    JUDGE_MODEL_NAME,
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+)
 tokenizer = AutoTokenizer.from_pretrained(JUDGE_MODEL_NAME)
-model = AutoModelForCausalLM.from_pretrained(JUDGE_MODEL_NAME)
+
+
 
 
 def local_judge(messages: list[dict[str, Any]]) -> ChatCompletionMessage:
