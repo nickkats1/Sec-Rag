@@ -11,11 +11,28 @@ llm = ChatGoogleGenerativeAI(
 ).bind(response_mime_type="application/json")
 
 
+def _salvage(text: str) -> dict:
+    result = {}
+    score = re.search(r'"score"\s*:\s*([0-9]*\.?[0-9]+)', text)
+    if score:
+        result["score"] = float(score.group(1))
+    faithful = re.search(r'"faithful"\s*:\s*(true|false)', text)
+    if faithful:
+        result["faithful"] = faithful.group(1) == "true"
+    if "score" not in result:
+        raise ValueError(f"Could not read a score from output: {text[:200]}")
+    result.setdefault("faithful", result["score"] >= 1.0)
+    return result
+
+
 def _parse_json(raw: str) -> dict:
     match = re.search(r"\{.*\}", raw.strip(), re.DOTALL)
     if not match:
         raise ValueError(f"No JSON found in output: {raw[:200]}")
-    return json.loads(match.group(0))
+    try:
+        return json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return _salvage(match.group(0))
 
 
 def _ask(prompt: str, judge=None) -> dict:
