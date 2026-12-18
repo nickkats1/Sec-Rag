@@ -1,3 +1,4 @@
+import gc
 import json
 import re
 from functools import lru_cache
@@ -17,18 +18,19 @@ TOOL_CALL = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
 
 
 
-model = AutoModelForCausalLM.from_pretrained(
-    MODEL_NAME,
-    torch_dtype=torch.bfloat16,
-    device_map="auto",
-)
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+@lru_cache(maxsize=1)
+def _load_model() -> tuple[Any, Any]:
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_NAME,
+        torch_dtype=torch.bfloat16,
+        device_map="auto",
+    )
+    return tokenizer, model
 
 
 def unload_model() -> None:
-    """Drop the cached Llama model and release its GPU memory."""
-    import gc
+    _load_model.cache_clear()
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
@@ -72,6 +74,7 @@ def rag_agent(prompt: str, max_new_tokens: int = 192) -> str:
         },
         {"role": "user", "content": prompt},
     ]
+    tokenizer, model = _load_model()
     return complete(tokenizer, model, messages, max_new_tokens)
 
 
@@ -137,6 +140,7 @@ def chat(
     tools: list[dict[str, Any]] | None = None,
     max_new_tokens: int = 256,
 ) -> ChatCompletionMessage:
+    tokenizer, model = _load_model()
     reply = complete(
         tokenizer, model, [_plain(m) for m in messages], max_new_tokens, tools
     )
