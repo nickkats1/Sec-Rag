@@ -1,37 +1,31 @@
+import os
 from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
-import torch
-from openai.types.chat import ChatCompletionMessage
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from dotenv import load_dotenv
+from openai import OpenAI
 
-from rag.agent_rag.generate import complete
 from rag.metrics.answer import evaluate_correctness, token_f1
 from rag.metrics.generation import evaluate_faithfulness, evaluate_relevance
 from rag.metrics.retrieval import recall_at_k, reciprocal_rank
 
+load_dotenv()
 
-JUDGE_MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
-JUDGE_MAX_PROMPT_TOKENS = 8192
-
-
-
-model = AutoModelForCausalLM.from_pretrained(
-    JUDGE_MODEL_NAME,
-    torch_dtype=torch.bfloat16,
-    device_map="auto",
-)
-tokenizer = AutoTokenizer.from_pretrained(JUDGE_MODEL_NAME)
+GROQ_URL = "https://api.groq.com/openai/v1"
+JUDGE_MODEL_NAME = "openai/gpt-oss-120b"
 
 
+@lru_cache(maxsize=1)
+def _groq_client() -> OpenAI:
+    return OpenAI(base_url=GROQ_URL, api_key=os.getenv("GROQ_API_KEY"), max_retries=5)
 
 
-def local_judge(messages: list[dict[str, Any]]) -> ChatCompletionMessage:
-    reply = complete(
-        tokenizer, model, messages, 128, max_prompt_tokens=JUDGE_MAX_PROMPT_TOKENS
+def groq_judge(messages: list[dict[str, Any]]) -> Any:
+    response = _groq_client().chat.completions.create(
+        model=JUDGE_MODEL_NAME, messages=messages, temperature=0
     )
-    return ChatCompletionMessage(role="assistant", content=reply)
+    return response.choices[0].message
 
 
 def score_run(
@@ -39,7 +33,7 @@ def score_run(
     answer: str,
     trace: list[dict[str, Any]],
     k: int = 6,
-    judge: Callable[..., Any] = local_judge,
+    judge: Callable[..., Any] = groq_judge,
 ) -> dict[str, Any]:
     relevant = {(item["source"], page) for page in item["pages"]}
     ranked = list(dict.fromkeys(
