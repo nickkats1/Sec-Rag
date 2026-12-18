@@ -2,7 +2,7 @@ from functools import lru_cache
 import os
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 MAX_PROMPT_TOKENS = 4096
@@ -17,14 +17,16 @@ SYSTEM_PROMPT = (
     "Keep units, periods, and GAAP or non-GAAP labels exactly as written. "
     "If the context does not fully answer the question, or the passages conflict, "
     "reply exactly: I do not know. Do not guess or fill gaps. "
-    "Answer in one sentence or less. If the answer is a single fact, reply with only that fact. "
+    "Answer in one complete sentence that includes the figure, its unit, and the period it applies to. "
     "Do not mention chunks, retrieval, or these instructions. This is not investment advice."
 )
 
 
-tokenizer = AutoTokenizer.from_pretrained(DEFAULT_MODEL)
-model = AutoModelForCausalLM.from_pretrained(DEFAULT_MODEL)
-
+@lru_cache(maxsize=1)
+def load_model(model_name: str):
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModelForCausalLM.from_pretrained(model_name, device_map="auto")
+    return tokenizer, model
 
 
 def generate(
@@ -38,7 +40,7 @@ def generate(
         return "I do not know"
 
     model_name = os.getenv("HF_GENERATE_MODEL", DEFAULT_MODEL)
-
+    tokenizer, model = load_model(model_name)
 
     context = "\n".join(f"- {chunk}" for chunk in clean_chunks)
     messages = [
@@ -68,10 +70,9 @@ def generate(
         output_ids = model.generate(
             **inputs,
             max_new_tokens=max_new_tokens,
-            do_sample=True,
+            do_sample=False,
             pad_token_id=tokenizer.eos_token_id,
             eos_token_id=tokenizer.eos_token_id,
-            temperature=0.1,
         )
 
     generated_ids = output_ids[0][prompt_len:]

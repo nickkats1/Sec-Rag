@@ -1,31 +1,10 @@
-import os
 from collections.abc import Callable
-from functools import lru_cache
 from typing import Any
 
-from dotenv import load_dotenv
-from openai import OpenAI
-
+from rag.judge import judge as groq_judge
 from rag.metrics.answer import evaluate_correctness, token_f1
 from rag.metrics.generation import evaluate_faithfulness, evaluate_relevance
 from rag.metrics.retrieval import recall_at_k, reciprocal_rank
-
-load_dotenv()
-
-GROQ_URL = "https://api.groq.com/openai/v1"
-JUDGE_MODEL_NAME = "openai/gpt-oss-120b"
-
-
-@lru_cache(maxsize=1)
-def _groq_client() -> OpenAI:
-    return OpenAI(base_url=GROQ_URL, api_key=os.getenv("GROQ_API_KEY"), max_retries=5)
-
-
-def groq_judge(messages: list[dict[str, Any]]) -> Any:
-    response = _groq_client().chat.completions.create(
-        model=JUDGE_MODEL_NAME, messages=messages, temperature=0
-    )
-    return response.choices[0].message
 
 
 def score_run(
