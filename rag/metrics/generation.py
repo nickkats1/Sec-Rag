@@ -19,7 +19,6 @@ def _parse_json(raw: str) -> dict:
 
 
 def evaluate_faithfulness(answer: str, context: str) -> dict:
-    """Use an LLM to judge faithfulness of an answer given context."""
     prompt = f"""You are an evaluation judge. Given the context and the answer,
 determine if every claim in the answer is supported by the context.
 
@@ -39,7 +38,6 @@ Respond ONLY with a valid JSON object:
 
 
 def evaluate_relevance(question: str, answer: str) -> dict:
-    """Use an LLM to judge if the answer addresses the question."""
     prompt = f"""You are an evaluation judge. Rate how well the answer
 addresses the question.
 
@@ -56,7 +54,6 @@ Respond ONLY with a valid JSON object:
 
 
 def hallucination_rate(eval_results: list[dict]) -> float:
-    """Compute hallucination rate across evaluated answers."""
     if not eval_results:
         return 0.0
     hallucinated = sum(1 for r in eval_results if not r["faithful"])

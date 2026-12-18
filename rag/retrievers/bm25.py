@@ -12,7 +12,7 @@ def tokenize(text: str) -> list[str]:
     return [word for word in _WORD.findall(text.lower()) if word not in ENGLISH_STOP_WORDS]
 
 
-class Bm25Retriever:
+class BM25Retriever:
     def __init__(self) -> None:
         self.documents: list[Document] = []
         self._bm25_retriever: bm25s.BM25 | None = None
@@ -30,7 +30,6 @@ class Bm25Retriever:
         terms = tokenize(query)
         if self._bm25_retriever is None or not terms or top_k <= 0:
             return []
-        scores = self._bm25_retriever.get_scores(terms)
-        matched = [i for i, score in enumerate(scores) if score > 0]
-        matched.sort(key=lambda i: -scores[i])
-        return [self.documents[i] for i in matched[:top_k]]
+        k = min(top_k, len(self.documents))
+        ids, scores = self._bm25_retriever.retrieve([terms], k=k, show_progress=False)
+        return [self.documents[i] for i, score in zip(ids[0], scores[0]) if score > 0]
