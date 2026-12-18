@@ -1,0 +1,618 @@
+[
+  {
+    "id": "q1",
+    "question": "What were Alphabet's total consolidated revenues in fiscal 2025?",
+    "answer": "$402.8 billion ($402,836 million)",
+    "source": "google_10K.pdf",
+    "pages": [
+      38,
+      39,
+      55,
+      66,
+      94
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:438",
+      "google_10K.pdf:440",
+      "google_10K.pdf:449",
+      "google_10K.pdf:450",
+      "google_10K.pdf:601",
+      "google_10K.pdf:714",
+      "google_10K.pdf:716",
+      "google_10K.pdf:954"
+    ],
+    "type": "lookup",
+    "section": "MD&A",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:438",
+        "page": 38,
+        "quote": "Consolidated revenues $ 350,018 $ 402,836 $ 52,818 15 %"
+      },
+      {
+        "chunk_id": "google_10K.pdf:440",
+        "page": 38,
+        "quote": "• Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google"
+      },
+      {
+        "chunk_id": "google_10K.pdf:449",
+        "page": 39,
+        "quote": "Total revenues $ 350,018 $ 402,836"
+      },
+      {
+        "chunk_id": "google_10K.pdf:450",
+        "page": 39,
+        "quote": "Total revenues $ 350,018 $ 402,836"
+      },
+      {
+        "chunk_id": "google_10K.pdf:601",
+        "page": 55,
+        "quote": "Revenues $ 307,394 $ 350,018 $ 402,836"
+      },
+      {
+        "chunk_id": "google_10K.pdf:714",
+        "page": 66,
+        "quote": "Total revenues $ 307,394 $ 350,018 $ 402,836"
+      },
+      {
+        "chunk_id": "google_10K.pdf:716",
+        "page": 66,
+        "quote": "Total revenues $ 307,394 100 % $ 350,018 100 % $ 402,836 100 %"
+      },
+      {
+        "chunk_id": "google_10K.pdf:954",
+        "page": 94,
+        "quote": "Total revenues $ 307,394 $ 350,018 $ 402,836"
+      }
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "How many people did Alphabet employ at the end of 2025?",
+    "answer": "190,820 employees",
+    "source": "google_10K.pdf",
+    "pages": [
+      7,
+      39
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:86",
+      "google_10K.pdf:447"
+    ],
+    "type": "lookup",
+    "section": "Business",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:86",
+        "page": 7,
+        "quote": "As of December 31, 2025, Alphabet had 190,820 employees. We have work councils and statutory employee"
+      },
+      {
+        "chunk_id": "google_10K.pdf:447",
+        "page": 39,
+        "quote": "• As of December 31, 2025, we had 190,820 employees."
+      }
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "How much did Alphabet spend on research and development in 2025?",
+    "answer": "$61.1 billion ($61,087 million)",
+    "source": "google_10K.pdf",
+    "pages": [
+      41,
+      55
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:463",
+      "google_10K.pdf:601"
+    ],
+    "type": "lookup",
+    "section": "Financial statements",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:463",
+        "page": 41,
+        "quote": "Research and development expenses $ 49,326 $ 61,087"
+      },
+      {
+        "chunk_id": "google_10K.pdf:601",
+        "page": 55,
+        "quote": "Research and development 45,427 49,326 61,087"
+      }
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "How did Google Cloud's operating income change from 2024 to 2025?",
+    "answer": "It rose $7.8 billion, from $6,112 million to $13,910 million",
+    "source": "google_10K.pdf",
+    "pages": [
+      42,
+      94
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:470",
+      "google_10K.pdf:472",
+      "google_10K.pdf:954"
+    ],
+    "type": "comparison",
+    "section": "Segment results",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:470",
+        "page": 42,
+        "quote": "Google Cloud 6,112 13,910"
+      },
+      {
+        "chunk_id": "google_10K.pdf:472",
+        "page": 42,
+        "quote": "Google Cloud operating income increased $7.8 billion from 2024 to 2025. The increase in operating income was"
+      },
+      {
+        "chunk_id": "google_10K.pdf:954",
+        "page": 94,
+        "quote": "Google Cloud 1,716 6,112 13,910"
+      }
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "What price did Alphabet agree to pay for the cloud security company Wiz?",
+    "answer": "$32.0 billion, in an all-cash transaction",
+    "source": "google_10K.pdf",
+    "pages": [
+      39,
+      46,
+      81
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:442",
+      "google_10K.pdf:520",
+      "google_10K.pdf:830",
+      "google_10K.pdf:831"
+    ],
+    "type": "lookup",
+    "section": "Acquisitions",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:442",
+        "page": 39,
+        "quote": "• In 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0 billion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus"
+      },
+      {
+        "chunk_id": "google_10K.pdf:520",
+        "page": 46,
+        "quote": "In March 2025, we entered into a definitive agreement to acquire Wiz, Inc. (\"Wiz\"), a leading cloud security platform, for $32.0 billion, subject to closing adjustments, in an all-cash transaction. The acquisition of Wiz is expected"
+      },
+      {
+        "chunk_id": "google_10K.pdf:830",
+        "page": 81,
+        "quote": "In March 2025, we entered into a definitive agreement to acquire Wiz, a leading cloud security platform, for"
+      },
+      {
+        "chunk_id": "google_10K.pdf:831",
+        "page": 81,
+        "quote": "$32.0 billion, subject to closing adjustments, in an all-cash transaction. The acquisition of Wiz is expected to close in"
+      }
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Why did Alphabet's traffic acquisition cost (TAC) rate fall in 2025?",
+    "answer": "It fell from 20.7% to 20.3%, mainly because revenue mix shifted from Google Network properties to Google Search & other properties",
+    "source": "google_10K.pdf",
+    "pages": [
+      32,
+      33,
+      41
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:397",
+      "google_10K.pdf:398",
+      "google_10K.pdf:461",
+      "google_10K.pdf:462"
+    ],
+    "type": "explanation",
+    "section": "MD&A",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:397",
+        "page": 32,
+        "quote": "as a percentage of our advertising revenues (\"TAC rate\") has been decreasing primarily due to a revenue mix"
+      },
+      {
+        "chunk_id": "google_10K.pdf:398",
+        "page": 33,
+        "quote": "shift from Google Network properties to Google Search & other properties. Our TAC rate will continue to be"
+      },
+      {
+        "chunk_id": "google_10K.pdf:461",
+        "page": 41,
+        "quote": "primarily driven by growth in revenues subject to TAC. The TAC rate decreased from 20.7% to 20.3% from 2024 to"
+      },
+      {
+        "chunk_id": "google_10K.pdf:462",
+        "page": 41,
+        "quote": "2025, primarily due to a revenue mix shift from Google Network properties to Google Search & other properties. The"
+      }
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "By what percentage did paid clicks and cost-per-click on Google Search & other change in 2025?",
+    "answer": "Paid clicks rose 6% and cost-per-click rose 7%",
+    "source": "google_10K.pdf",
+    "pages": [
+      40
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:454"
+    ],
+    "type": "lookup",
+    "section": "MD&A",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:454",
+        "page": 40,
+        "quote": "Paid clicks change 6 % ... Cost-per-click change 7 %"
+      }
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "How large a fine did the European Commission impose on Google in September 2025 over its advertising technology business?",
+    "answer": "EUR 3.0 billion",
+    "source": "google_10K.pdf",
+    "pages": [
+      83
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:861"
+    ],
+    "type": "lookup",
+    "section": "Legal matters",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:861",
+        "page": 83,
+        "quote": "technology business. The EC decision imposed a €3.0 billion fine and directed Google to cease and desist the"
+      }
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "How large was the Waymo employee compensation charge that Alphabet recorded in the fourth quarter of 2025?",
+    "answer": "$2.1 billion",
+    "source": "google_10K.pdf",
+    "pages": [
+      39
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:444"
+    ],
+    "type": "lookup",
+    "section": "MD&A",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:444",
+        "page": 39,
+        "quote": "• Other Bets operating loss of $7.5 billion for the year ended December 31, 2025 included a $2.1 billion employee compensation charge recognized in the fourth quarter for Waymo, primarily reflected in research and"
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "What share of Alphabet's voting power do Larry Page and Sergey Brin hold through their Class B stock?",
+    "answer": "Approximately 52.7%",
+    "source": "google_10K.pdf",
+    "pages": [
+      26
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:327"
+    ],
+    "type": "lookup",
+    "section": "Risk factors",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:327",
+        "page": 26,
+        "quote": "outstanding Class B stock, which represented approximately 52.7% of the voting power of our outstanding common"
+      }
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "How many votes does each share of Alphabet Class B common stock carry?",
+    "answer": "10 votes per share",
+    "source": "google_10K.pdf",
+    "pages": [
+      25,
+      85
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:326",
+      "google_10K.pdf:885"
+    ],
+    "type": "lookup",
+    "section": "Stockholders' equity",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:326",
+        "page": 25,
+        "quote": "Our Class B stock has 10 votes per share, our Class A stock has one vote per share, and our Class C stock has"
+      },
+      {
+        "chunk_id": "google_10K.pdf:885",
+        "page": 85,
+        "quote": "to voting. Each share of Class A common stock is entitled to one vote per share. Each share of Class B common stock is entitled to 10 votes per share. Class C capital stock has no voting rights, except as required by applicable law."
+      }
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "How much did Alphabet spend on capital expenditures in 2025 compared with 2024?",
+    "answer": "$91.4 billion in 2025, up from $52.5 billion in 2024",
+    "source": "google_10K.pdf",
+    "pages": [
+      39,
+      44,
+      58
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:447",
+      "google_10K.pdf:496",
+      "google_10K.pdf:614"
+    ],
+    "type": "comparison",
+    "section": "Liquidity",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:447",
+        "page": 39,
+        "quote": "• Capital expenditures, which primarily reflected investments in technical infrastructure, were $91.4 billion for the"
+      },
+      {
+        "chunk_id": "google_10K.pdf:496",
+        "page": 44,
+        "quote": "During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital"
+      },
+      {
+        "chunk_id": "google_10K.pdf:614",
+        "page": 58,
+        "quote": "Purchases of property and equipment (32,251) (52,535) (91,447)"
+      }
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "What future payments has Alphabet committed to under leases, mostly for data centers, that had not yet commenced at the end of 2025?",
+    "answer": "$5.8 billion short-term and $52.7 billion long-term",
+    "source": "google_10K.pdf",
+    "pages": [
+      44,
+      77
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:499",
+      "google_10K.pdf:791"
+    ],
+    "type": "lookup",
+    "section": "Liquidity",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:499",
+        "page": 44,
+        "quote": "commenced with short-term and long-term future lease payments of $5.8 billion and $52.7 billion, respectively. These"
+      },
+      {
+        "chunk_id": "google_10K.pdf:791",
+        "page": 77,
+        "quote": "commenced with short-term and long-term future lease payments of $5.8 billion and $52.7 billion, respectively, that are"
+      }
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "When did Google implement the remedies ordered in the Epic Games v. Google case?",
+    "answer": "October 2025, while its appeal was pending",
+    "source": "google_10K.pdf",
+    "pages": [
+      84
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:867"
+    ],
+    "type": "lookup",
+    "section": "Legal matters",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:867",
+        "page": 84,
+        "quote": "appealing that decision to the US Supreme Court, and we implemented the ordered remedies in October 2025"
+      }
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "What did the Virginia federal court decide in April 2025 in the Justice Department's ad tech case against Google?",
+    "answer": "A mixed decision: Google's advertiser tools and the DoubleClick and AdMeld acquisitions were not anticompetitive, but its publisher tools unfairly excluded rivals",
+    "source": "google_10K.pdf",
+    "pages": [
+      23,
+      83
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:279",
+      "google_10K.pdf:858"
+    ],
+    "type": "explanation",
+    "section": "Legal matters",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:279",
+        "page": 23,
+        "quote": "2025, the presiding judge issued a mixed decision in the DOJ case against us, ruling that neither our advertiser tools ... nor the DoubleClick and AdMeld acquisitions were anticompetitive, but that our publisher tools unfairly excluded rivals."
+      },
+      {
+        "chunk_id": "google_10K.pdf:858",
+        "page": 83,
+        "quote": "Virginia issued a mixed decision in the DOJ case against Google, ruling that neither Google's advertiser tools ... nor the DoubleClick and AdMeld acquisitions were anticompetitive, but that Google's publisher tools unfairly excluded rivals. A separate proceeding to determine remedies, the range of which vary widely, took place in"
+      }
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "What was Alphabet's effective tax rate in 2025, and why did it go up from 2024?",
+    "answer": "16.8%, up from 16.4%, mainly due to a smaller Foreign Derived Intangible Income deduction, a non-deductible EC fine and a US legal settlement",
+    "source": "google_10K.pdf",
+    "pages": [
+      43,
+      91
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:477",
+      "google_10K.pdf:478",
+      "google_10K.pdf:925"
+    ],
+    "type": "explanation",
+    "section": "Income taxes",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:477",
+        "page": 43,
+        "quote": "Effective tax rate 16.4 % 16.8 %"
+      },
+      {
+        "chunk_id": "google_10K.pdf:478",
+        "page": 43,
+        "quote": "Effective tax rate 16.4 % 16.8 % ... The effective tax rate increased from 2024 to 2025. This increase was primarily due to a decrease in the US Federal Foreign Derived Intangible Income tax deduction, a non-deductible EC fine and legal settlement in the US,"
+      },
+      {
+        "chunk_id": "google_10K.pdf:925",
+        "page": 91,
+        "quote": "Total $ 11,922 13.9 % $ 19,697 16.4 % $ 26,656 16.8 %"
+      }
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "What drove the jump in Alphabet's other income in 2025?",
+    "answer": "Net unrealized gains on equity securities from fair value adjustments on non-marketable holdings; other income rose $22.4 billion to $29.8 billion",
+    "source": "google_10K.pdf",
+    "pages": [
+      39,
+      42
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:443",
+      "google_10K.pdf:475"
+    ],
+    "type": "explanation",
+    "section": "MD&A",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:443",
+        "page": 39,
+        "quote": "• OI&E of $29.8 billion for the year ended December 31, 2025 included net gains on equity securities of $24.1"
+      },
+      {
+        "chunk_id": "google_10K.pdf:475",
+        "page": 42,
+        "quote": "OI&E, net increased $22.4 billion from 2024 to 2025, primarily due to increases in net unrealized gains on equitysecurities resulting from fair value adjustments on non-marketable equity securities."
+      }
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "What did Alphabet raise its quarterly dividend to in April 2025?",
+    "answer": "$0.21 per share, a 5% increase",
+    "source": "google_10K.pdf",
+    "pages": [
+      45,
+      86
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:510",
+      "google_10K.pdf:892"
+    ],
+    "type": "lookup",
+    "section": "Dividends",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:510",
+        "page": 45,
+        "quote": "In April 2025, the company's Board of Directors increased the quarterly cash dividend by 5% to $0.21 per share of"
+      },
+      {
+        "chunk_id": "google_10K.pdf:892",
+        "page": 86,
+        "quote": "In April 2025, the company's Board of Directors increased the quarterly cash dividend by 5% to $0.21 per share of"
+      }
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Which Alphabet board committee oversees cybersecurity risk?",
+    "answer": "The Risk and Compliance Committee",
+    "source": "google_10K.pdf",
+    "pages": [
+      28
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:362"
+    ],
+    "type": "lookup",
+    "section": "Cybersecurity",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:362",
+        "page": 28,
+        "quote": "The Risk and Compliance Committee has oversight responsibility for risks and incidents relating to cybersecurity"
+      }
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "What was Google Cloud's operating margin in 2025?",
+    "answer": "About 23.7% ($13,910 million operating income on $58,705 million revenue)",
+    "source": "google_10K.pdf",
+    "pages": [
+      39,
+      42,
+      66,
+      94
+    ],
+    "chunk_ids": [
+      "google_10K.pdf:449",
+      "google_10K.pdf:470",
+      "google_10K.pdf:714",
+      "google_10K.pdf:954"
+    ],
+    "type": "calculation",
+    "section": "Segment results",
+    "evidence": [
+      {
+        "chunk_id": "google_10K.pdf:449",
+        "page": 39,
+        "quote": "Google Cloud 43,229 58,705"
+      },
+      {
+        "chunk_id": "google_10K.pdf:470",
+        "page": 42,
+        "quote": "Google Cloud 6,112 13,910"
+      },
+      {
+        "chunk_id": "google_10K.pdf:714",
+        "page": 66,
+        "quote": "Google Cloud 33,088 43,229 58,705"
+      },
+      {
+        "chunk_id": "google_10K.pdf:954",
+        "page": 94,
+        "quote": "Google Cloud 1,716 6,112 13,910 ... Google Cloud 33,088 43,229 58,705"
+      }
+    ]
+  }
+]
