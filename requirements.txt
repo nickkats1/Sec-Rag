@@ -3,9 +3,12 @@ huggingface_hub
 langchain_community
 langchain_core
 langchain_text-splitters
+langchain-google-genai
 networkx
 numpy
 openai
+pandas
+pydantic
 pypdf
 python-dotenv
 bm25s
@@ -13,3 +16,8 @@ scikit-learn
 sentence-transformers
 torch
 transformers
+ddgs
+tavily-python
+pytest
+ipykernel
+ipywidgets
