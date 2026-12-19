@@ -1,101 +1,133 @@
 import json
-from collections.abc import Callable
-from pathlib import Path
-from typing import Any
+import re
 
-from rag.agent_rag.prompt import AGENT_SYSTEM_PROMPT, tools
-from rag.agent_rag.Tools import RetrieverTool, Search, tool_schema
-from rag.agent_rag.generate import chat as default_chat
-from rag.metrics.retrieval import pages_from_docs
+from rag.agent_rag.Tools import RetrieverTool, Search
 
-TOOL_SCHEMAS = [tool_schema(tool) for tool in tools]
-WEB_CHARS = 1000
-FINAL_PROMPT = (
-    "You have used all your steps. Answer now from the evidence above, "
-    "or reply exactly: I do not know."
+
+SYSTEM_PROMPT = (
+    "You answer questions about SEC filings.\n"
+    f"Passages from {RetrieverTool.name} over the indexed filings come first. "
+    f"If they do not answer the question, call {RetrieverTool.name} again with a rewritten query.\n"
+    f"{Search.name} is offered only when the filing passages are not enough.\n"
+    "Answer only from the passages the tools return and cite the filing page "
+    "or URL when available.\n"
+    'If the passages are not enough, reply exactly: "I do not know."\n'
+    "Answer the question concisely."
 )
 
+FINAL_PROMPT = (
+    'No more tool calls. Answer from the passages above, or reply exactly: "I do not know."'
+)
 
-def use_tool(
-    name: str, query: str, retriever_tool: Any, search_tool: Any
-) -> tuple[str, list[tuple[str, int]]]:
-    if name == RetrieverTool.name:
-        docs = retriever_tool.run(query)
-        text = "\n\n".join(
-            f"[{Path(doc.metadata['source']).name}, page {doc.metadata['page']}] "
-            f"{doc.page_content}"
-            for doc in docs
-        )
-        return text or "No results.", pages_from_docs(docs)
-    if name == Search.name:
-        rows = search_tool.run(query)
-        text = "\n\n".join(
-            f"{row.get('title') or ''} | {row.get('url') or ''}\n"
-            f"{row['content'][:WEB_CHARS]}"
-            for row in rows
-            if row.get("content")
-        )
-        return text or "No results.", []
-    raise ValueError(f"There is no tool called {name!r}.")
+NO_RELEVANT = "No relevant passages found. Rewrite the query and try again."
 
 
-def _call_tool(
-    call: Any, seen: set[tuple[str, str]], retriever_tool: Any, search_tool: Any
-) -> tuple[str, str, list[tuple[str, int]]]:
-    query = ""
-    try:
-        args = json.loads(call.function.arguments or "{}")
-        query = str(args.get("query", "")).strip()
-        if not query:
-            raise ValueError("The query is empty.")
-        key = (call.function.name, query.casefold())
-        if key in seen:
-            raise ValueError("You already ran this search. Reword it or answer.")
-        seen.add(key)
-        text, pages = use_tool(call.function.name, query, retriever_tool, search_tool)
-    except Exception as exc:
-        return query, f"Error: {exc}", []
-    return query, text, pages
+def tool_schema(tool):
+    return {
+        "type": "function",
+        "function": {
+            "name": tool.name,
+            "description": tool.description,
+            "parameters": {
+                "type": "object",
+                "properties": tool.inputs,
+                "required": list(tool.inputs),
+            },
+        },
+    }
 
 
-def _answer(reply: Any) -> str:
-    answer = (reply.content or "").strip()
-    if not answer:
-        raise ValueError("The model returned an empty answer.")
-    return answer
+RETRIEVER_ONLY = [tool_schema(RetrieverTool)]
+TOOLS = [tool_schema(RetrieverTool), tool_schema(Search)]
+TOOL_NAMES = {RetrieverTool.name, Search.name}
+
+
+def parse_tool_calls(text):
+    calls = []
+    for block in re.findall(r"<tool_call>(.*?)</tool_call>", text, re.DOTALL):
+        try:
+            call = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(call, dict):
+            continue
+        arguments = call.get("arguments")
+        if (
+            call.get("name") in TOOL_NAMES
+            and isinstance(arguments, dict)
+            and arguments.get("query")
+        ):
+            calls.append({"name": call["name"], "arguments": {"query": arguments["query"]}})
+    return calls
+
+
+def keep_relevant(query, docs, grade, threshold):
+    if grade is None:
+        return docs
+    return [doc for doc, score in grade(query, docs) if score >= threshold]
 
 
 def run_agent(
-    question: str,
-    retriever_tool: Any,
-    search_tool: Any,
-    *,
-    max_steps: int = 6,
-    chat: Callable[..., Any] = default_chat,
-) -> tuple[str, list[dict[str, Any]]]:
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": AGENT_SYSTEM_PROMPT},
+    question,
+    retriever,
+    search,
+    chat,
+    grade=None,
+    top_k=6,
+    max_steps=3,
+    min_relevant=2,
+    threshold=0.0,
+):
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": question},
     ]
-    trace: list[dict[str, Any]] = []
-    seen: set[tuple[str, str]] = set()
+    context = []
+    retrieved = []
+    trace = []
+    tools = RETRIEVER_ONLY
+    calls = [{"name": RetrieverTool.name, "arguments": {"query": question}}]
 
-    for _ in range(max_steps):
-        reply = chat(messages, tools=TOOL_SCHEMAS)
-        if not reply.tool_calls:
-            return _answer(reply), trace
+    for step in range(max_steps):
+        if step > 0:
+            reply = chat(messages, tools=tools)
+            allowed = {tool["function"]["name"] for tool in tools}
+            calls = [call for call in parse_tool_calls(reply) if call["name"] in allowed]
 
-        messages.append(reply.model_dump(exclude_none=True))
-        for call in reply.tool_calls:
-            query, text, pages = _call_tool(call, seen, retriever_tool, search_tool)
-            messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
-            trace.append({
-                "step": len(trace) + 1,
-                "tool": call.function.name,
-                "query": query,
-                "result": text,
-                "document_ids": pages,
+            if not calls:
+                if "<tool_call>" in reply:
+                    break
+                return {"answer": reply, "context": context, "retrieved": retrieved, "trace": trace}
+
+        messages.append({
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [{"type": "function", "function": call} for call in calls],
+        })
+
+        for call in calls:
+            query = call["arguments"]["query"]
+            if call["name"] == RetrieverTool.name:
+                docs = keep_relevant(query, retriever.run(query, top_k), grade, threshold)
+                retrieved.extend(docs)
+                texts = [doc.page_content for doc in docs]
+                shown = [f"[page {doc.metadata['page']}] {doc.page_content}" for doc in docs]
+            else:
+                rows = search.run(query)
+                texts = [row["content"] for row in rows]
+                shown = [f"[{row['url']}] {row['content']}" for row in rows]
+
+            context.extend(texts)
+            trace.append({"step": len(trace) + 1, "tool": call["name"], "query": query, "kept": len(texts)})
+            messages.append({
+                "role": "tool",
+                "name": call["name"],
+                "content": "\n\n".join(shown) or NO_RELEVANT,
             })
 
-    reply = chat([*messages, {"role": "user", "content": FINAL_PROMPT}])
-    return _answer(reply), trace
+        if len(retrieved) < min_relevant:
+            tools = TOOLS
+
+    messages.append({"role": "user", "content": FINAL_PROMPT})
+    answer = chat(messages)
+    return {"answer": answer, "context": context, "retrieved": retrieved, "trace": trace}

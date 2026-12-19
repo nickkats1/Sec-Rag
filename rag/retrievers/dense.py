@@ -1,36 +1,51 @@
-from collections.abc import Callable
-
 import faiss
 import numpy as np
+from langchain_core.documents import Document
+from sentence_transformers import SentenceTransformer
 
-from rag.data_utils import Document
-from rag.embeddings import DEFAULT_BI_ENCODER, embed_texts
 
 class DenseRetriever:
+    """Retrieve documents using sentence embeddings and FAISS."""
 
     def __init__(
         self,
-        model_name: str = DEFAULT_BI_ENCODER,
-        embed: Callable[[list[str], str], np.ndarray] = embed_texts,
+        model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
     ) -> None:
-        self.model_name = model_name
-        self.embed = embed
+        self.model = SentenceTransformer(model_name)
         self.documents: list[Document] = []
         self.index: faiss.Index | None = None
 
-
     def add_documents(self, documents: list[Document]) -> None:
+        """Embed documents and add them to the index."""
         if not documents:
             return
-        vectors = self.embed([doc.page_content for doc in documents], self.model_name)
+
+        vectors = self.model.encode(
+            [doc.page_content for doc in documents],
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+        )
+        vectors = np.asarray(vectors, dtype=np.float32)
+
         if self.index is None:
             self.index = faiss.IndexFlatIP(vectors.shape[1])
+
         self.index.add(vectors)
         self.documents.extend(documents)
 
     def retrieve(self, query: str, top_k: int) -> list[Document]:
-        if self.index is None:
+        """Return up to top_k documents ranked by embedding similarity."""
+        if self.index is None or top_k <= 0:
             return []
-        query_vector = self.embed([query], self.model_name)
-        _, positions = self.index.search(query_vector, min(top_k, len(self.documents)))
+
+        vector = self.model.encode(
+            [query],
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+        )
+        vector = np.asarray(vector, dtype=np.float32)
+
+        _, positions = self.index.search(
+            vector, min(top_k, len(self.documents))
+        )
         return [self.documents[i] for i in positions[0] if i >= 0]

@@ -1,4 +1,5 @@
-from rag.data_utils import Document
+from langchain_core.documents import Document
+
 from rag.retrievers.hybrid import HybridRetriever
 
 A = Document(page_content="a")
@@ -20,13 +21,16 @@ class FixedRetriever:
 
 def make_hybrid(bm25_ranking, dense_ranking, **kwargs):
     return HybridRetriever(
-        bm25=FixedRetriever(bm25_ranking), dense=FixedRetriever(dense_ranking), **kwargs
+        bm25=FixedRetriever(bm25_ranking),
+        dense=FixedRetriever(dense_ranking),
+        **kwargs,
     )
 
 
 def test_adds_documents_to_both():
     hybrid = make_hybrid([], [])
     hybrid.add_documents([A, B])
+
     assert hybrid.bm25.added == [A, B]
     assert hybrid.dense.added == [A, B]
 
@@ -39,17 +43,20 @@ def test_weights_decide_order():
 def test_document_found_by_both_is_merged_and_boosted():
     hybrid = make_hybrid([C, A], [B, A], bm25_weight=1.0, dense_weight=1.0)
     results = hybrid.retrieve("q", top_k=10)
-    assert results[0] == A
+
+    assert results[0] is A
     assert len(results) == 3
 
 
 def test_zero_weight_drops_retriever():
     hybrid = make_hybrid([A], [B], bm25_weight=0.0)
+
     assert hybrid.retrieve("q", top_k=5) == [B]
 
 
 def test_limits_results():
     hybrid = make_hybrid([A, B, C], [A, B, C])
+
     assert hybrid.retrieve("q", top_k=2) == [A, B]
     assert hybrid.retrieve("q", top_k=0) == []
     assert hybrid.retrieve("q", top_k=-1) == []

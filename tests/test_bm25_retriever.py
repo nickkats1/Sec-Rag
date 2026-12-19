@@ -1,7 +1,21 @@
 import pytest
+from langchain_core.documents import Document
 
-from rag.data_utils import Document
-from rag.retrievers.bm25 import BM25Retriever
+from rag.retrievers.bm25_retriever import BM25Retriever
+
+
+def test_retrieval_tokenizes_documents_and_query():
+    retriever = BM25Retriever()
+    docs = [
+        Document(page_content="Alphabet REVENUE increased."),
+        Document(page_content="Nvidia reported expenses."),
+        Document(page_content="Alphabet reported headcount."),
+    ]
+    retriever.add_documents(docs)
+
+    results = retriever.retrieve("The revenue?", top_k=1)
+
+    assert results == [docs[0]]
 
 
 class TestBM25Retriever:
