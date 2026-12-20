@@ -11,8 +11,8 @@ SYSTEM_PROMPT = (
     f"{Search.name} is offered only when the filing passages are not enough.\n"
     "Answer only from the passages the tools return and cite the filing page "
     "or URL when available.\n"
-    'If the passages are not enough, reply exactly: "I do not know."\n'
-    "Answer the question concisely."
+    'If the passages do not answer every part of the question, reply exactly: "I do not know."\n'
+    "Do not make anything up"
 )
 
 FINAL_PROMPT = (
@@ -20,6 +20,13 @@ FINAL_PROMPT = (
 )
 
 NO_RELEVANT = "No relevant passages found. Rewrite the query and try again."
+
+UNKNOWN = "i do not know"
+
+REWRITE_PROMPT = (
+    "The passages above do not fully answer the question. Write one better search query "
+    "for the missing information. Reply with the query only."
+)
 
 
 def tool_schema(tool):
@@ -67,6 +74,13 @@ def keep_relevant(query, docs, grade, threshold):
     return [doc for doc, score in grade(query, docs) if score >= threshold]
 
 
+def rewrite_query(question, messages, chat):
+    query = chat(messages + [{"role": "user", "content": REWRITE_PROMPT}]).strip().strip('"')
+    if not query or UNKNOWN in query.lower() or "<tool_call>" in query:
+        return question
+    return query
+
+
 def run_agent(
     question,
     retriever,
@@ -97,7 +111,14 @@ def run_agent(
             if not calls:
                 if "<tool_call>" in reply:
                     break
-                return {"answer": reply, "context": context, "retrieved": retrieved, "trace": trace}
+                searched = any(step["tool"] == Search.name for step in trace)
+                if UNKNOWN not in reply.lower() or searched:
+                    return {"answer": reply, "context": context, "retrieved": retrieved, "trace": trace}
+                query = rewrite_query(question, messages, chat)
+                calls = [
+                    {"name": name, "arguments": {"query": query}}
+                    for name in (RetrieverTool.name, Search.name)
+                ]
 
         messages.append({
             "role": "assistant",
