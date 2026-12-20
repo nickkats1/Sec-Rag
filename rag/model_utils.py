@@ -2,7 +2,7 @@ from functools import lru_cache
 import os
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 MAX_PROMPT_TOKENS = 4096
