@@ -17,3 +17,5 @@ tavily-python
 pytest
 ipykernel
 ipywidgets
+accelerate
+bitsandbytes

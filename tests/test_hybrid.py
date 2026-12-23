@@ -36,8 +36,11 @@ def test_adds_documents_to_both():
 
 
 def test_weights_decide_order():
-    assert make_hybrid([A], [B]).retrieve("q", top_k=2) == [B, A]
-    assert make_hybrid([A], [B], bm25_weight=1.0).retrieve("q", top_k=2) == [A, B]
+    dense_first = make_hybrid([A], [B], bm25_weight=0.4, dense_weight=0.6)
+    bm25_first = make_hybrid([A], [B], bm25_weight=0.6, dense_weight=0.4)
+
+    assert dense_first.retrieve("q", top_k=2) == [B, A]
+    assert bm25_first.retrieve("q", top_k=2) == [A, B]
 
 
 def test_document_found_by_both_is_merged_and_boosted():

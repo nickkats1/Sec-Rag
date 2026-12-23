@@ -2,7 +2,7 @@ from functools import lru_cache
 import os
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 MAX_PROMPT_TOKENS = 4096
@@ -16,11 +16,30 @@ SYSTEM_PROMPT = (
 
 @lru_cache(maxsize=1)
 def _load_model(model_name: str):
-    """load the model on a GPU cannot hold the model"""
+    """Cache one tokenizer/model pair; use 4-bit weights on CUDA.
+
+    Call this loader for notebook warm-up as well as generation. Loading a
+    separate model bypasses the cache and can exhaust GPU memory. Device and
+    dtype placement happen here; callers must not recast the quantized model.
+    """
+    model_kwargs = {}
+    if torch.cuda.is_available():
+        compute_dtype = (
+            torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        )
+        model_kwargs = {
+            "quantization_config": BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_compute_dtype=compute_dtype,
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_quant_type="nf4",
+            ),
+            "device_map": "auto",
+            "dtype": compute_dtype,
+        }
+
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_name
-    )
+    model = AutoModelForCausalLM.from_pretrained(model_name, **model_kwargs)
     model.eval()
     return tokenizer, model
 
